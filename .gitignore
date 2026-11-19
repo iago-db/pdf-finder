@@ -3,6 +3,8 @@
 .idea
 .DS_Store
 build
+*/build/
+*/.gradle
 captures
 .externalNativeBuild
 .cxx
@@ -11,3 +13,5 @@ xcuserdata
 .kotlin
 #So we don't accidentally commit our private keys
 *.gpg
+.*.swp
+.swiftpm-locks
