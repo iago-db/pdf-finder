@@ -6,9 +6,9 @@ import com.iago.pdffinder.toNSData
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 
-class PDFKitIntegrationTests: BarcodeTextIntegrationTests() {
-    override fun reader(bytes: ByteArray, password: String?): TextReader {
-        return PDFKitTextReader(bytes.toNSData(), password ?: "")
+class PDFKitIntegrationTests: BarcodeTextIntegrationTests("PdfText+PDFKit") {
+    override fun reader(bytes: ByteArray, password: String): TextReader {
+        return PDFKitTextReader(bytes.toNSData(), password)
     }
 
     @Test

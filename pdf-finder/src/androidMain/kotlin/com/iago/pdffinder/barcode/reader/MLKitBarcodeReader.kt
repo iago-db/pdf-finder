@@ -6,11 +6,16 @@ import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 import com.iago.pdffinder.barcode.image.reader.BarcodeReader
+import com.iago.pdffinder.barcode.image.renderer.scaler.ResolutionScaler
+import com.iago.pdffinder.barcode.image.renderer.scaler.Scaler
 import com.iago.pdffinder.barcode.result.BarcodeResult
 import com.iago.pdffinder.barcode.result.BarcodeSource
+import com.iago.pdffinder.exceptions.InvalidBarcodeFormatException
 import kotlinx.coroutines.tasks.await
 
 class MLKitBarcodeReader: BarcodeReader<Bitmap>("AndroidMLKitBarcodeDecoder") {
+
+    override fun scaler() = ResolutionScaler(1600.0, 1.5)
 
     @Suppress("PARAMETER_NAME_CHANGED_ON_OVERRIDE")
     override suspend fun read(bitmap: Bitmap, formats: List<CodeFormat>): List<BarcodeResult> {
@@ -42,6 +47,6 @@ class MLKitBarcodeReader: BarcodeReader<Bitmap>("AndroidMLKitBarcodeDecoder") {
         Barcode.FORMAT_ITF -> BarcodeSource.ITF
         Barcode.FORMAT_CODE_128 -> BarcodeSource.CODE_128
         Barcode.FORMAT_QR_CODE -> BarcodeSource.QR_CODE
-        else -> throw InvalidFormatException(this.toString())
+        else -> throw InvalidBarcodeFormatException(this.toString())
     }
 }

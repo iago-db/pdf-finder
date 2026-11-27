@@ -1,26 +1,23 @@
 package com.iago.pdffinder.barcode.text
 
-import com.goncalossilva.resources.Resource
+import com.iago.pdffinder.barcode.BarcodeIntegrationTests
 import com.iago.pdffinder.barcode.result.BarcodeResult
 import com.iago.pdffinder.text.reader.TextReader
 
-abstract class BarcodeTextIntegrationTests {
-    abstract fun reader(bytes: ByteArray, password: String? = null): TextReader
+abstract class BarcodeTextIntegrationTests(name: String): BarcodeIntegrationTests(name) {
+    abstract fun reader(bytes: ByteArray, password: String): TextReader
 
-    suspend fun integrationTests() {
-        for (i in 1..23) {
-            val bytes = Resource("boleto_$i.pdf").readBytes()
-            val finder = PdfPageBarcodeTextFinder(reader(bytes))
+    override suspend fun findOnFile(bytes: ByteArray, password: String): List<BarcodeResult> {
+        val finder = addChild { PdfPageTextBarcodeFinder(reader(bytes, "")) }
 
-            finder.use {
-                var results = emptyList<BarcodeResult>()
+        return finder.use {
+            var results = emptyList<BarcodeResult>()
 
-                while (finder.hasNext() && results.isEmpty()) {
-                    results = finder.next()
-                }
-
-                println("Boleto $i results: $results")
+            while (finder.hasNext() && results.isEmpty()) {
+                results = finder.next()
             }
+
+            results
         }
     }
 }

@@ -2,7 +2,7 @@
 agp = "9.1.1"
 android-compileSdk = "36"
 android-minSdk = "23"
-kotlin = "2.4.10"
+kotlin = "2.4.21"
 vanniktech-maven-publish = "0.34.0"
 androidx-annotation = "1.9.1"
 kotlinx-coroutines-play-services = "1.11.0"
@@ -19,7 +19,6 @@ profiler = "1.0.0"
 androidx-annotation = { module = "androidx.annotation:annotation", version.ref = "androidx-annotation" }
 kotlinx-coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version.ref = "kotlinx-coroutines-play-services" }
 pdfium = { module = "com.github.barteksc:PdfiumAndroid", version.ref = "pdfium" }
-kitepdf = { module = "io.github.yuroyami:kitepdf-pdf", version.ref = "kitepdf" }
 mlkit-android = { module = "com.google.mlkit:barcode-scanning", version.ref = "mlkit-android" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines-test" }

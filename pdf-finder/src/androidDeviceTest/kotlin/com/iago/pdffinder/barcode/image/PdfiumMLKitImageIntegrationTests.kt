@@ -10,10 +10,10 @@ import com.iago.pdffinder.utils.toFile
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
-class PdfiumMLKitIntegrationTests: BarcodeIntegrationTests<Bitmap>() {
-    override fun renderer(file: ByteArray, password: String?): PageRenderer<Bitmap> {
+class PdfiumMLKitImageIntegrationTests: BarcodeImageIntegrationTests<Bitmap>("PdfImage+Pdfium+MLKit") {
+    override fun renderer(file: ByteArray, password: String): PageRenderer<Bitmap> {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        return PdfiumPageRenderer(context, file.toFile(), password ?: "")
+        return PdfiumPageRenderer(file.toFile(), password, context)
     }
 
     override val reader = MLKitBarcodeReader()

@@ -8,9 +8,9 @@ import kotlinx.coroutines.test.runTest
 import platform.Foundation.NSData
 import kotlin.test.Test
 
-class PDFKitVisionIntegrationTests: BarcodeIntegrationTests<NSData>() {
-    override fun renderer(file: ByteArray, password: String?): PageRenderer<NSData> {
-        return PDFKitPageRenderer(file.toNSData(), password ?: "")
+class PDFKitVisionImageIntegrationTests: BarcodeImageIntegrationTests<NSData>("PdfImage+PDFKit+Vision") {
+    override fun renderer(file: ByteArray, password: String): PageRenderer<NSData> {
+        return PDFKitPageRenderer(file.toNSData(), password)
     }
 
     override val reader = VisionBarcodeReader()

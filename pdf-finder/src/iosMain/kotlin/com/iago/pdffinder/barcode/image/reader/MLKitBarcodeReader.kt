@@ -1,14 +1,23 @@
-package com.iago.pdffinder.barcode.reader
+package com.iago.pdffinder.barcode.image.reader
 
-import com.iago.pdffinder.barcode.image.reader.BarcodeReader
+import com.iago.pdffinder.barcode.image.renderer.scaler.ResolutionScaler
+import com.iago.pdffinder.barcode.image.renderer.scaler.Scaler
 import com.iago.pdffinder.barcode.result.BarcodeResult
 import com.iago.pdffinder.barcode.result.BarcodeSource
+import com.iago.pdffinder.exceptions.BarcodeReadingException
+import com.iago.pdffinder.exceptions.InvalidBarcodeFormatException
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.ObjCObjectVar
+import kotlinx.cinterop.alloc
 import kotlinx.cinterop.autoreleasepool
+import kotlinx.cinterop.memScoped
+import kotlinx.cinterop.ptr
+import kotlinx.cinterop.value
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import platform.Foundation.NSData
+import platform.Foundation.NSError
 import platform.UIKit.UIImage
 import swiftPMImport.com.iago.pdf.finder.MLKBarcode
 import swiftPMImport.com.iago.pdf.finder.MLKBarcodeFormatAll
@@ -21,12 +30,22 @@ import swiftPMImport.com.iago.pdf.finder.MLKVisionImage
 
 class MLKitBarcodeReader: BarcodeReader<NSData>("iOSMLKitBarcodeDecoder") {
 
+    override fun scaler() = ResolutionScaler(1280.0, 1.5)
+
     @Suppress("UNCHECKED_CAST")
-    @OptIn(ExperimentalForeignApi::class)
+    @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
     override suspend fun read(image: NSData, formats: List<CodeFormat>): List<BarcodeResult> {
         return withContext(Dispatchers.Default) {
             val (scanner, image) = prepare(image, formats)
-            val barcodes = run("MLKBarcodeScanner.resultsInImage") { scanner.resultsInImage(image, null) as? List<MLKBarcode> }
+
+            val barcodes = run("MLKBarcodeScanner.resultsInImage") {
+                memScoped {
+                    val error: ObjCObjectVar<NSError?> = alloc()
+                    val results = scanner.resultsInImage(image, error.ptr) as? List<MLKBarcode>
+                    error.value?.let { throw BarcodeReadingException(it.localizedDescription) }
+                    results
+                }
+            }
 
             barcodes.orEmpty().mapNotNull {
                 val code = it.rawValue ?: return@mapNotNull null
@@ -42,6 +61,7 @@ class MLKitBarcodeReader: BarcodeReader<NSData>("iOSMLKitBarcodeDecoder") {
             val scanner = allocate { MLKBarcodeScanner.barcodeScannerWithOptions(options) }
             val uiImage = allocate { UIImage(data) }
             val image = allocate { MLKVisionImage(uiImage) }
+            image.orientation = uiImage.imageOrientation
             scanner to image
         }
     }
@@ -64,6 +84,6 @@ class MLKitBarcodeReader: BarcodeReader<NSData>("iOSMLKitBarcodeDecoder") {
         MLKBarcodeFormatITF -> BarcodeSource.ITF
         MLKBarcodeFormatCode128 -> BarcodeSource.CODE_128
         MLKBarcodeFormatQRCode -> BarcodeSource.QR_CODE
-        else -> throw InvalidFormatException(this.toString())
+        else -> throw InvalidBarcodeFormatException(this.toString())
     }
 }

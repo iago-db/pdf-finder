@@ -8,8 +8,8 @@ import com.iago.pdffinder.utils.toFile
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
-class PdfRendererMLKitIntegrationTests: BarcodeIntegrationTests<Bitmap>() {
-    override fun renderer(file: ByteArray, password: String?): PageRenderer<Bitmap> {
+class PdfRendererMLKitImageIntegrationTests: BarcodeImageIntegrationTests<Bitmap>("PdfImage+PdfRenderer+MLKit") {
+    override fun renderer(file: ByteArray, password: String): PageRenderer<Bitmap> {
         return password?.let { PdfRendererPageRenderer(file.toFile(), it) } ?: PdfRendererPageRenderer(file.toFile())
     }
 

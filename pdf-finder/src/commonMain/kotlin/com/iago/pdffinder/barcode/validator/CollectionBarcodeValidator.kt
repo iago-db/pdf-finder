@@ -1,7 +1,7 @@
 package com.iago.pdffinder.barcode.validator
 
 internal class CollectionBarcodeValidator: BarcodeValidator {
-    override fun validate(barcode: String): Boolean {
+    override fun isValid(barcode: String): Boolean {
         if (barcode.length != 44) return false
         if (!barcode.startsWith("8")) return false
         if (barcode.any { !it.isDigit() }) return false

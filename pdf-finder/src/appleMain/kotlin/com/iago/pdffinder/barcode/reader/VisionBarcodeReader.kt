@@ -1,8 +1,12 @@
 package com.iago.pdffinder.barcode.reader
 
 import com.iago.pdffinder.barcode.image.reader.BarcodeReader
+import com.iago.pdffinder.barcode.image.renderer.scaler.IncrementalScaler
+import com.iago.pdffinder.barcode.image.renderer.scaler.Scaler
 import com.iago.pdffinder.barcode.result.BarcodeResult
 import com.iago.pdffinder.barcode.result.BarcodeSource
+import com.iago.pdffinder.exceptions.BarcodeReadingException
+import com.iago.pdffinder.exceptions.InvalidBarcodeFormatException
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.ObjCObjectVar
@@ -25,6 +29,8 @@ import platform.Vision.VNImageRequestHandler
 
 class VisionBarcodeReader: BarcodeReader<NSData>("VisionBarcodeDecoder") {
 
+    override fun scaler() = IncrementalScaler()
+
     override suspend fun read(image: NSData, formats: List<CodeFormat>): List<BarcodeResult> {
         return withContext(Dispatchers.Default) {
             decodeSync(image, formats)
@@ -46,9 +52,7 @@ class VisionBarcodeReader: BarcodeReader<NSData>("VisionBarcodeDecoder") {
                     requestHandler.performRequests(listOf(request), error.ptr)
                 }
 
-                error.value?.let {
-                    throw DecodingException(it.localizedDescription)
-                }
+                error.value?.let { throw BarcodeReadingException(it.localizedDescription) }
             }
 
             val results = request.results.orEmpty() as List<VNBarcodeObservation>
@@ -74,6 +78,6 @@ class VisionBarcodeReader: BarcodeReader<NSData>("VisionBarcodeDecoder") {
         VNBarcodeSymbologyI2of5 -> BarcodeSource.ITF
         VNBarcodeSymbologyCode128 -> BarcodeSource.CODE_128
         VNBarcodeSymbologyQR -> BarcodeSource.QR_CODE
-        else -> throw InvalidFormatException(this.toString())
+        else -> throw InvalidBarcodeFormatException(this.toString())
     }
 }

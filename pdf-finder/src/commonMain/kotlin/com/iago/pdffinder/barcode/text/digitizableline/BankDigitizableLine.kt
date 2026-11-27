@@ -5,8 +5,8 @@ import com.iago.pdffinder.barcode.result.BarcodeSource
 import com.iago.pdffinder.barcode.validator.CheckDigit
 
 internal class BankDigitizableLine(override val line: String): DigitizableLine() {
-    override fun toBarcode(): BarcodeResult? {
-        if (!validate()) return null
+    override fun toBarcode(checksum: Boolean): BarcodeResult? {
+        if (checksum && !this.isValid()) return null
 
         val code = buildString {
             append(line.substring(0, 4))
@@ -19,7 +19,7 @@ internal class BankDigitizableLine(override val line: String): DigitizableLine()
         return BarcodeResult(code, BarcodeSource.DIGITIZABLE_LINE)
     }
 
-    override fun validate(): Boolean {
+    override fun isValid(): Boolean {
         if (line.length != 47) return false
 
         val fields = listOf(

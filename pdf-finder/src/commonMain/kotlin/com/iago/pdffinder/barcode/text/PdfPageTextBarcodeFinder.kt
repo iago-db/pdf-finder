@@ -6,7 +6,8 @@ import com.iago.pdffinder.barcode.text.digitizableline.BankDigitizableLine
 import com.iago.pdffinder.barcode.text.digitizableline.CollectionDigitizableLine
 import com.iago.pdffinder.text.reader.TextReader
 
-class PdfPageBarcodeTextFinder(val reader: TextReader): PdfPageFinder<List<BarcodeResult>>() {
+class PdfPageTextBarcodeFinder(val reader: TextReader): PdfPageFinder<List<BarcodeResult>>() {
+    var checksum = true
 
     override val pageCount: Int
         get() = reader.pageCount
@@ -20,7 +21,7 @@ class PdfPageBarcodeTextFinder(val reader: TextReader): PdfPageFinder<List<Barco
         val text = run("${reader.name}.read") { reader.read(page) }
         val bank = run("BankDigitizableLine.findAll") { BankDigitizableLine.findAll(text) }
         val collection = run("CollectionDigitizableLine.findAll") { CollectionDigitizableLine.findAll(text) }
-        return (bank + collection).mapNotNull { run("DigitizableLine.toBarcode") { it.toBarcode() } }.filter { run("DigitizableLine.validate") { it.validate() }}
+        return (bank + collection).toSet().mapNotNull { it.toBarcode(checksum) }.filter { !checksum || run("BarcodeResult.isValid") { it.isValid() } }
     }
 
     override fun close() {

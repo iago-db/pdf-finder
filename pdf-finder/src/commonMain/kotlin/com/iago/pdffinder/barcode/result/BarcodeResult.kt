@@ -4,12 +4,12 @@ import com.iago.pdffinder.barcode.validator.BankBarcodeValidator
 import com.iago.pdffinder.barcode.validator.CollectionBarcodeValidator
 
 data class BarcodeResult(val code: String, val source: BarcodeSource) {
-    fun validate(): Boolean {
+    fun isValid(): Boolean {
         return when {
             source == BarcodeSource.QR_CODE -> true
             code.length != 44 -> false
-            code.startsWith("8") -> collectionValidator.validate(code)
-            else -> bankValidator.validate(code)
+            code.startsWith("8") -> collectionValidator.isValid(code)
+            else -> bankValidator.isValid(code)
         }
     }
 

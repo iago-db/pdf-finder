@@ -1,5 +1,5 @@
 package com.iago.pdffinder.barcode.validator
 
 internal interface BarcodeValidator {
-    fun validate(barcode: String): Boolean
+    fun isValid(barcode: String): Boolean
 }

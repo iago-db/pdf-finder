@@ -1,8 +1,7 @@
-package com.iago.pdffinder.text.reader.pdfkit
+package com.iago.pdffinder.text.reader
 
 import com.iago.pdffinder.exceptions.IncorrectPasswordException
 import com.iago.pdffinder.exceptions.InvalidPdfException
-import com.iago.pdffinder.text.reader.TextReader
 import platform.Foundation.NSData
 import platform.PDFKit.PDFDocument
 

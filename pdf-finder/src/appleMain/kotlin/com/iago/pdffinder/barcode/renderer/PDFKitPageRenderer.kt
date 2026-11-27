@@ -1,9 +1,11 @@
 package com.iago.pdffinder.barcode.renderer
 
 import com.iago.pdffinder.barcode.image.renderer.PdfBackground
+import com.iago.pdffinder.barcode.image.renderer.scaler.Scaler
 import com.iago.pdffinder.exceptions.IncorrectPasswordException
 import com.iago.pdffinder.exceptions.InvalidPdfException
 import com.iago.pdffinder.exceptions.PdfPageNotFoundException
+import com.iago.pdffinder.exceptions.PdfPageRenderException
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.reinterpret
@@ -11,17 +13,23 @@ import kotlinx.cinterop.useContents
 import platform.CoreFoundation.CFRelease
 import platform.CoreGraphics.CGBitmapContextCreate
 import platform.CoreGraphics.CGBitmapContextCreateImage
-import platform.CoreGraphics.CGColorSpaceCreateDeviceRGB
+import platform.CoreGraphics.CGColorSpaceCreateWithName
 import platform.CoreGraphics.CGColorSpaceRelease
 import platform.CoreGraphics.CGContextFillRect
 import platform.CoreGraphics.CGContextRelease
 import platform.CoreGraphics.CGContextScaleCTM
+import platform.CoreGraphics.CGContextSetAllowsAntialiasing
+import platform.CoreGraphics.CGContextSetInterpolationQuality
 import platform.CoreGraphics.CGContextSetRGBFillColor
+import platform.CoreGraphics.CGContextSetShouldAntialias
 import platform.CoreGraphics.CGContextTranslateCTM
 import platform.CoreGraphics.CGImageAlphaInfo
 import platform.CoreGraphics.CGImageRef
 import platform.CoreGraphics.CGImageRelease
 import platform.CoreGraphics.CGRectMake
+import platform.CoreGraphics.kCGBitmapByteOrder32Little
+import platform.CoreGraphics.kCGColorSpaceSRGB
+import platform.CoreGraphics.kCGInterpolationHigh
 import platform.Foundation.CFBridgingRetain
 import platform.Foundation.NSData
 import platform.Foundation.NSMutableData
@@ -30,10 +38,8 @@ import platform.ImageIO.CGImageDestinationCreateWithData
 import platform.ImageIO.CGImageDestinationFinalize
 import platform.PDFKit.PDFDocument
 import platform.PDFKit.kPDFDisplayBoxMediaBox
-import kotlin.math.ceil
-import kotlin.math.roundToInt
 
-class PDFKitPageRenderer(private val data: NSData, private val password: String): ApplePageRenderer() {
+class PDFKitPageRenderer(private val data: NSData, password: String): ApplePageRenderer() {
 
     val document = allocate {
         try {
@@ -55,36 +61,37 @@ class PDFKitPageRenderer(private val data: NSData, private val password: String)
     }
 
     @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
-    override fun render(index: Int, resolution: Double, background: PdfBackground): NSData = locked {
+    override fun render(index: Int, scaler: Scaler, background: PdfBackground): NSData = locked {
         run("$name.render") {
             val page = document.pageAtIndex(index.toULong()) ?: throw PdfPageNotFoundException(index)
             val bounds = page.boundsForBox(kPDFDisplayBoxMediaBox)
             val (width, height) = bounds.useContents { size.width to size.height }
             val (originX, originY) = bounds.useContents { origin.x to origin.y }
 
-            val scale = scale(width.roundToInt(), height.roundToInt(), resolution)
-            val pixelWidth = ceil(width * scale).toULong()
-            val pixelHeight = ceil(height * scale).toULong()
+            val size = scaler.scale(width, height)
+            val colorSpace = CGColorSpaceCreateWithName(kCGColorSpaceSRGB)
 
-            val colorSpace = CGColorSpaceCreateDeviceRGB()
             val context = CGBitmapContextCreate(
                 data = null,
-                width = pixelWidth,
-                height = pixelHeight,
+                width = size.width.toULong(),
+                height = size.height.toULong(),
                 bitsPerComponent = 8u,
                 bytesPerRow = 0u,
                 space = colorSpace,
-                bitmapInfo = CGImageAlphaInfo.kCGImageAlphaPremultipliedLast.value,
-            )
+                bitmapInfo = CGImageAlphaInfo.kCGImageAlphaPremultipliedFirst.value or kCGBitmapByteOrder32Little,
+            ) ?: throw PdfPageRenderException(index, "CGBitmapContextCreate returned null")
+
+            CGContextSetInterpolationQuality(context, kCGInterpolationHigh)
+            CGContextSetShouldAntialias(context, true)
+            CGContextSetAllowsAntialiasing(context, true)
             CGColorSpaceRelease(colorSpace)
-            context ?: throw PageRenderException(index, "CGBitmapContextCreate returned null")
 
             val cgImage = try {
-                CGContextScaleCTM(context, scale, scale)
+                CGContextScaleCTM(context, size.width / width, size.height / height)
 
                 val (r, g, b, a) = background.toRgba()
                 CGContextSetRGBFillColor(context, r, g, b, a)
-                CGContextFillRect(context, CGRectMake(0.0, 0.0, width, height))
+                CGContextFillRect(context, CGRectMake(0.0, 0.0, size.width, size.height))
 
                 CGContextTranslateCTM(context, -originX, -originY)
                 page.drawWithBox(kPDFDisplayBoxMediaBox, context)
@@ -92,13 +99,13 @@ class PDFKitPageRenderer(private val data: NSData, private val password: String)
                 CGBitmapContextCreateImage(context)
             } finally {
                 CGContextRelease(context)
-            } ?: throw PageRenderException(index, "CGBitmapContextCreateImage returned null")
+            } ?: throw PdfPageRenderException(index, "CGBitmapContextCreateImage returned null")
 
             try {
                 cgImage.toPngData()
             } finally {
                 CGImageRelease(cgImage)
-            } ?: throw PageRenderException(index, "PNG encoding returned null")
+            } ?: throw PdfPageRenderException(index, "PNG encoding returned null")
         }
     }
 

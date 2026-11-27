@@ -6,12 +6,12 @@ import android.graphics.pdf.PdfRenderer
 import android.os.Build
 import androidx.annotation.RequiresApi
 import com.iago.pdffinder.barcode.image.renderer.PdfBackground
+import com.iago.pdffinder.barcode.image.renderer.scaler.Scaler
 import com.iago.pdffinder.exceptions.IncorrectPasswordException
 import com.iago.pdffinder.exceptions.InvalidPdfException
 import com.iago.pdffinder.exceptions.PdfPageNotFoundException
 import java.io.File
 import java.io.IOException
-import kotlin.math.roundToInt
 
 class PdfRendererPageRenderer: AndroidPageRenderer {
     private val renderer: PdfRenderer
@@ -45,15 +45,13 @@ class PdfRendererPageRenderer: AndroidPageRenderer {
         }
     }
 
-    override fun render(index: Int, resolution: Double, background: PdfBackground): Bitmap = synchronized {
+    override fun render(index: Int, scaler: Scaler, background: PdfBackground): Bitmap = synchronized {
         if (index !in 0..pageCount) throw PdfPageNotFoundException(index)
 
         renderer.openPage(index).use { page ->
-            val scale = scale(page.width, page.height, resolution)
-            val width = (page.width * scale).roundToInt()
-            val height = (page.height * scale).roundToInt()
+            val size = scaler.scale(page.width.toDouble(), page.height.toDouble())
 
-            bitmap(width, height, Bitmap.Config.ARGB_8888).apply {
+            bitmap(size.width.toInt(), size.height.toInt(), Bitmap.Config.ARGB_8888).apply {
                 run("eraseColor") { eraseColor(background.toColor()) }
 
                 run("PdfRenderer.Page.render") {
@@ -64,8 +62,8 @@ class PdfRendererPageRenderer: AndroidPageRenderer {
     }
 
     override fun close() = synchronized {
-        renderer.close()
-        descriptor.close()
+        run("PdfRenderer.close") { renderer.close() }
+        run("ParcelFileDescriptor.close") { descriptor.close() }
         super.close()
     }
 }
