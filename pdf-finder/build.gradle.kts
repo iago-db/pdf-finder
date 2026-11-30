@@ -1,10 +1,7 @@
-@file:OptIn(ExperimentalKotlinGradlePluginApi::class, KotlinNativeCacheApi::class)
+@file:OptIn(ExperimentalKotlinGradlePluginApi::class)
 import com.android.build.gradle.internal.tasks.ManagedDeviceInstrumentationTestTask
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
-import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeCacheApi
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
-import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest
 import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeTest
 import org.jetbrains.kotlin.konan.target.HostManager
 import java.time.ZoneId
@@ -50,30 +47,13 @@ kotlin {
     if (HostManager.hostIsMac) {
         val xcf = XCFramework()
 
-        listOf(iosArm64(), iosSimulatorArm64(), macosArm64()).forEach { target ->
-            target.binaries.configureEach {
-                linkerOpts("-ObjC", "-all_load")
-            }
-
+        listOf(iosArm64(), macosArm64()).forEach { target ->
             target.binaries.framework {
                 baseName = "PDFFinder"
                 xcf.add(this)
             }
         }
-
-        swiftPMDependencies {
-            iosMinimumDeploymentTarget = "15.5"
-
-            swiftPackage(
-                url = url("https://github.com/d-date/google-mlkit-swiftpm"),
-                version = from("9.0.2"),
-                products = listOf(
-                    product("MLKitBarcodeScanning", platforms = setOf(iOS()))
-                ),
-            )
-        }
     }
-
 
     sourceSets {
         commonMain.dependencies {
@@ -105,11 +85,6 @@ kotlin {
                 implementation(libs.app.profiler)
             }
         }
-    }
-
-    compilerOptions {
-        languageVersion.set(KotlinVersion.KOTLIN_2_1)
-        apiVersion.set(KotlinVersion.KOTLIN_2_1)
     }
 }
 
@@ -146,14 +121,7 @@ tasks {
 
             this is KotlinNativeTest -> {
                 outputs.upToDateWhen { false }
-
-                val name = if (this is KotlinNativeSimulatorTest) {
-                    "SIMCTL_CHILD_test_results_dir"
-                } else {
-                    "test_results_dir"
-                }
-
-                environment(name, appleSource.absolutePath)
+                environment("test_results_dir", appleSource.absolutePath)
                 doFirst { appleSource.mkdirs() }
                 doLast { moveToTestResultsDir(appleSource) }
             }
