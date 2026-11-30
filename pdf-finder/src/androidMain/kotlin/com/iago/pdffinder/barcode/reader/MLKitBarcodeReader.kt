@@ -15,7 +15,7 @@ import kotlinx.coroutines.tasks.await
 
 class MLKitBarcodeReader: BarcodeReader<Bitmap>("AndroidMLKitBarcodeDecoder") {
 
-    override fun scaler() = ResolutionScaler(1600.0, 1.5)
+    override fun scaler() = ResolutionScaler(1750.0, 2.0)
 
     @Suppress("PARAMETER_NAME_CHANGED_ON_OVERRIDE")
     override suspend fun read(bitmap: Bitmap, formats: List<CodeFormat>): List<BarcodeResult> {
