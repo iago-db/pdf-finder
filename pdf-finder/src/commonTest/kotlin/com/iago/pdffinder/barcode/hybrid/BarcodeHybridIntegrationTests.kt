@@ -8,7 +8,7 @@ import com.iago.pdffinder.barcode.result.BarcodeResult
 import com.iago.pdffinder.barcode.text.PdfPageTextBarcodeFinder
 import com.iago.pdffinder.text.reader.TextReader
 
-abstract class BarcodeHybridIntegrationTests<T>(name: String): BarcodeIntegrationTests(name) {
+abstract class BarcodeHybridIntegrationTests<T>: BarcodeIntegrationTests() {
     abstract fun textReader(bytes: ByteArray, password: String): TextReader
     abstract fun renderer(bytes: ByteArray, password: String): PageRenderer<T>
     abstract val barcodeReader: BarcodeReader<T>
@@ -18,7 +18,7 @@ abstract class BarcodeHybridIntegrationTests<T>(name: String): BarcodeIntegratio
     }
 
     suspend fun findViaText(bytes: ByteArray, password: String): List<BarcodeResult>? {
-        val finder = addChild { PdfPageTextBarcodeFinder(textReader(bytes, password)) }
+        val finder = PdfPageTextBarcodeFinder(textReader(bytes, password))
 
         return finder.use { finder ->
             while (finder.hasNext()) {
@@ -31,7 +31,7 @@ abstract class BarcodeHybridIntegrationTests<T>(name: String): BarcodeIntegratio
     }
 
     suspend fun findViaImage(bytes: ByteArray, password: String): List<BarcodeResult> {
-        val finder = addChild { PdfPageImageBarcodeFinder(renderer(bytes, password), barcodeReader) }
+        val finder = PdfPageImageBarcodeFinder(renderer(bytes, password), barcodeReader)
 
         return finder.use { finder ->
             var codes = emptyList<BarcodeResult>()

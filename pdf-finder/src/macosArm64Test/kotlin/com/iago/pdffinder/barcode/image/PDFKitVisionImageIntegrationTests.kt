@@ -8,7 +8,7 @@ import kotlinx.coroutines.test.runTest
 import platform.Foundation.NSData
 import kotlin.test.Test
 
-class PDFKitVisionImageIntegrationTests: BarcodeImageIntegrationTests<NSData>("PdfImage+PDFKit+Vision") {
+class PDFKitVisionImageIntegrationTests: BarcodeImageIntegrationTests<NSData>() {
     override fun renderer(file: ByteArray, password: String): PageRenderer<NSData> {
         return PDFKitPageRenderer(file.toNSData(), password)
     }

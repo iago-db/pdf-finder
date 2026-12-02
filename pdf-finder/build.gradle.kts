@@ -1,16 +1,5 @@
-@file:OptIn(ExperimentalKotlinGradlePluginApi::class)
-import com.android.build.gradle.internal.tasks.ManagedDeviceInstrumentationTestTask
-import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
-import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeTest
 import org.jetbrains.kotlin.konan.target.HostManager
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import kotlin.io.path.listDirectoryEntries
-import kotlin.io.path.moveTo
-import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
-import kotlin.time.toJavaInstant
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -77,49 +66,6 @@ kotlin {
             implementation(libs.androidx.test.core)
             implementation(libs.androidx.test.runner)
             implementation(libs.androidx.test.ext.junit)
-        }
-    }
-}
-
-tasks {
-    @OptIn(ExperimentalTime::class)
-    val testResultsTarget: File by lazy {
-        val instant = Clock.System.now()
-        val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd-HH-mm-ss-SSS").withZone(ZoneId.systemDefault())
-        val folder = formatter.format(instant.toJavaInstant())
-        layout.projectDirectory.dir("src/commonTest/results/$folder").asFile
-    }
-
-    val appleSource by lazy {
-        layout.buildDirectory.asFile.get().resolve("outputs/apple_test_results")
-    }
-
-    fun moveToTestResultsDir(file: File) {
-        if (!file.exists()) return
-        testResultsTarget.mkdirs()
-
-        file.toPath().listDirectoryEntries().forEach {
-            val path = testResultsTarget.toPath().resolve(it.fileName)
-            it.moveTo(path, overwrite = true)
-        }
-    }
-
-    configureEach {
-        when {
-            this is ManagedDeviceInstrumentationTestTask -> {
-                outputs.upToDateWhen { false }
-                val target = getAdditionalTestOutputDir().asFile
-                doLast { moveToTestResultsDir(target.get()) }
-            }
-
-            this is KotlinNativeTest -> {
-                outputs.upToDateWhen { false }
-                environment("test_results_dir", appleSource.absolutePath)
-                doFirst { appleSource.mkdirs() }
-                doLast { moveToTestResultsDir(appleSource) }
-            }
-
-            name == "allTests" -> dependsOn("emulatorAndroidDeviceTest")
         }
     }
 }

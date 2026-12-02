@@ -6,7 +6,7 @@ import com.iago.pdffinder.utils.toFile
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 
-class PdfRendererIntegrationTests: BarcodeTextIntegrationTests("PdfText+PdfRenderer") {
+class PdfRendererIntegrationTests: BarcodeTextIntegrationTests() {
     override fun reader(bytes: ByteArray, password: String): TextReader {
         return PdfRendererTextReader(bytes.toFile(), password)
     }

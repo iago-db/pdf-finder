@@ -4,11 +4,11 @@ import com.iago.pdffinder.barcode.BarcodeIntegrationTests
 import com.iago.pdffinder.barcode.result.BarcodeResult
 import com.iago.pdffinder.text.reader.TextReader
 
-abstract class BarcodeTextIntegrationTests(name: String): BarcodeIntegrationTests(name) {
+abstract class BarcodeTextIntegrationTests: BarcodeIntegrationTests() {
     abstract fun reader(bytes: ByteArray, password: String): TextReader
 
     override suspend fun findOnFile(bytes: ByteArray, password: String): List<BarcodeResult> {
-        val finder = addChild { PdfPageTextBarcodeFinder(reader(bytes, "")) }
+        val finder = PdfPageTextBarcodeFinder(reader(bytes, ""))
 
         return finder.use {
             var results = emptyList<BarcodeResult>()

@@ -11,7 +11,7 @@ import kotlinx.coroutines.test.runTest
 import platform.Foundation.NSData
 import kotlin.test.Test
 
-class PDFKitVisionHybridIntegrationTests: BarcodeHybridIntegrationTests<NSData>("PdfText+PdfImage+PDFKit+Vision") {
+class PDFKitVisionHybridIntegrationTests: BarcodeHybridIntegrationTests<NSData>() {
     override fun textReader(bytes: ByteArray, password: String): TextReader {
         return PDFKitTextReader(bytes.toNSData(), password)
     }
