@@ -2,7 +2,6 @@ package com.iago.pdffinder.barcode.reader
 
 import com.iago.pdffinder.barcode.image.reader.BarcodeReader
 import com.iago.pdffinder.barcode.image.renderer.scaler.IncrementalScaler
-import com.iago.pdffinder.barcode.image.renderer.scaler.Scaler
 import com.iago.pdffinder.barcode.result.BarcodeResult
 import com.iago.pdffinder.barcode.result.BarcodeSource
 import com.iago.pdffinder.exceptions.BarcodeReadingException
@@ -41,17 +40,13 @@ class VisionBarcodeReader: BarcodeReader<NSData>("VisionBarcodeDecoder") {
     @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
     private fun decodeSync(data: NSData, formats: List<CodeFormat>): List<BarcodeResult> {
         return autoreleasepool {
-            val requestHandler = allocate { VNImageRequestHandler(data, emptyMap<Any?, Any>()) }
-            val request = allocate { VNDetectBarcodesRequest() }
+            val requestHandler = VNImageRequestHandler(data, emptyMap<Any?, Any>())
+            val request = VNDetectBarcodesRequest()
             request.symbologies = formats.toSymbologies()
 
             memScoped {
                 val error: ObjCObjectVar<NSError?> = alloc()
-
-                run("VNImageRequestHandler.performRequests") {
-                    requestHandler.performRequests(listOf(request), error.ptr)
-                }
-
+                requestHandler.performRequests(listOf(request), error.ptr)
                 error.value?.let { throw BarcodeReadingException(it.localizedDescription) }
             }
 

@@ -5,19 +5,18 @@ android-minSdk = "23"
 kotlin = "2.1.0"
 vanniktech-maven-publish = "0.34.0"
 androidx-annotation = "1.9.1"
-kotlinx-coroutines-play-services = "1.11.0"
+kotlinx-coroutines = "1.11.0"
 pdfium = "2.0.0-bergs"
-kitepdf = "0.13.0"
 mlkit-android = "17.3.0"
 kotlinx-coroutines-test = "1.11.0"
-kotlinx-resources = "0.16.2"
+kotlinx-resources = "0.10.0"
 androidx-test = "1.7.0"
 androidx-test-ext = "1.2.1"
-profiler = "1.0.0"
 
 [libraries]
 androidx-annotation = { module = "androidx.annotation:annotation", version.ref = "androidx-annotation" }
-kotlinx-coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version.ref = "kotlinx-coroutines-play-services" }
+kotlinx-coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version.ref = "kotlinx-coroutines" }
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
 pdfium = { module = "com.github.barteksc:PdfiumAndroid", version.ref = "pdfium" }
 mlkit-android = { module = "com.google.mlkit:barcode-scanning", version.ref = "mlkit-android" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
@@ -26,7 +25,6 @@ kotlinx-resources = { module = "com.goncalossilva:resources", version.ref = "kot
 androidx-test-core = { module = "androidx.test:core-ktx", version.ref = "androidx-test" }
 androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidx-test" }
 androidx-test-ext-junit = { module = "androidx.test.ext:junit", version.ref = "androidx-test-ext" }
-app-profiler = { module = "com.iago:app-profiler", version.ref = "profiler" }
 
 [plugins]
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }

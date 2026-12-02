@@ -57,7 +57,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(libs.app.profiler)
+            implementation(libs.kotlinx.coroutines.core)
         }
 
         androidMain.dependencies {
@@ -65,7 +65,6 @@ kotlin {
             implementation(libs.kotlinx.coroutines.play.services)
             implementation(libs.pdfium)
             implementation(libs.mlkit.android)
-            implementation(libs.app.profiler)
         }
 
         commonTest.dependencies {
@@ -78,12 +77,6 @@ kotlin {
             implementation(libs.androidx.test.core)
             implementation(libs.androidx.test.runner)
             implementation(libs.androidx.test.ext.junit)
-        }
-
-        if (HostManager.hostIsMac) {
-            iosMain.dependencies {
-                implementation(libs.app.profiler)
-            }
         }
     }
 }

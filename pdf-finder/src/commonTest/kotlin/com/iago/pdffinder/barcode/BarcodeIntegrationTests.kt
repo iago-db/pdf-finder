@@ -15,7 +15,7 @@ abstract class BarcodeIntegrationTests(name: String): Profiler(name) {
         for (i in 1..23) {
             clear()
             val filename = "boleto_$i"
-            val file = Resource("$filename.pdf").readBytes()
+            val file = Resource("src/commonTest/resources/$filename.pdf").readBytes()
             val codes = findOnFile(file, "")
             reports[filename] = report()
             reports[filename]?.codes = codes.map { it.code }

@@ -12,19 +12,14 @@ class PdfPageTextBarcodeFinder(val reader: TextReader): PdfPageFinder<List<Barco
     override val pageCount: Int
         get() = reader.pageCount
 
-    init {
-        name = "PdfPageBarcodeTextFinder"
-        addChild { reader }
-    }
-
     override suspend fun find(): List<BarcodeResult> {
-        val text = run("${reader.name}.read") { reader.read(page) }
-        val bank = run("BankDigitizableLine.findAll") { BankDigitizableLine.findAll(text) }
-        val collection = run("CollectionDigitizableLine.findAll") { CollectionDigitizableLine.findAll(text) }
-        return (bank + collection).toSet().mapNotNull { it.toBarcode(checksum) }.filter { !checksum || run("BarcodeResult.isValid") { it.isValid() } }
+        val text = reader.read(page)
+        val bank = BankDigitizableLine.findAll(text).toSet()
+        val collection = CollectionDigitizableLine.findAll(text).toSet()
+        return (bank + collection).mapNotNull { it.toBarcode(checksum) }.filter { !checksum || it.isValid() }
     }
 
     override fun close() {
-        run("${reader.name}.close") { reader.close() }
+        reader.close()
     }
 }

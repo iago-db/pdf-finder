@@ -22,16 +22,10 @@ class PdfPageImageBarcodeFinder<T>(private val renderer: PageRenderer<T>, privat
             scaler.reset()
         }
 
-    init {
-        name = "PdfPageBarcodeFinder"
-        addChild { renderer }
-        addChild { reader }
-    }
-
     override suspend fun find(): List<BarcodeResult> = try {
-        val image = run("${renderer.name}.render") { renderer.render(page, scaler) }
-        val results = launch("${reader.name}.read") { reader.read(image, formats) }.toSet()
-        results.filter { !checksum || run("BarcodeResult.isValid") { it.isValid() } }
+        val image = renderer.render(page, scaler)
+        val results = reader.read(image, formats).toSet()
+        results.filter { !checksum || it.isValid() }
     } catch (e: ScalingMaxPixelsReached) {
         emptyList()
     }
@@ -42,6 +36,6 @@ class PdfPageImageBarcodeFinder<T>(private val renderer: PageRenderer<T>, privat
     }
 
     override fun close() {
-        run("${renderer.name}.close") { renderer.close() }
+        renderer.close()
     }
 }

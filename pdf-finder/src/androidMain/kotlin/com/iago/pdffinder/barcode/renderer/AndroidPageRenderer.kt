@@ -9,7 +9,7 @@ import com.iago.pdffinder.barcode.image.renderer.PdfBackground
 import java.io.File
 
 abstract class AndroidPageRenderer(protected val file: File): PageRenderer<Bitmap>() {
-    protected val descriptor: ParcelFileDescriptor = allocate {  ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY) }
+    protected val descriptor: ParcelFileDescriptor = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
     private var bitmap: Bitmap? = null
 
     override fun close() {
@@ -23,19 +23,11 @@ abstract class AndroidPageRenderer(protected val file: File): PageRenderer<Bitma
     protected fun bitmap(width: Int, height: Int, config: Bitmap.Config): Bitmap {
         bitmap?.let {
             if (it.isValid(width, height, config)) return it
-
-            run("Bitmap.recycle") {
-                it.recycle()
-            }
-
+            it.recycle()
             bitmap = null
         }
 
-        return run("createBitmap") {
-            createBitmap(width, height, config).also {
-                bitmap = it
-            }
-        }
+        return createBitmap(width, height, config).also { bitmap = it }
     }
 
     private fun Bitmap.isValid(width: Int, height: Int, config: Bitmap.Config): Boolean {

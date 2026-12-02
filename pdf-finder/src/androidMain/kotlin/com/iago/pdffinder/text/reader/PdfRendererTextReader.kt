@@ -23,9 +23,9 @@ class PdfRendererTextReader: TextReader {
 
     constructor(file: File, password: String? = null): super() {
         try {
-            descriptor = run("ParcelFileDescriptor.open") { ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY) }
             val params = LoadParams.Builder().setPassword(password).build()
-            renderer = allocate { PdfRendererPreV(descriptor, params) }
+            descriptor = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+            renderer = PdfRendererPreV(descriptor, params)
         }  catch (e: PdfPasswordException) {
             throw IncorrectPasswordException(e)
         } catch (e: IOException) {
@@ -33,24 +33,16 @@ class PdfRendererTextReader: TextReader {
         }
     }
 
-    init {
-        name = "PdfRendererTextReader"
-    }
-
     override fun read(index: Int): String {
         if (index !in 0..pageCount) throw PdfPageNotFoundException(index)
 
-        return run("PdfRendererPreV.openPage") {
-            renderer.openPage(index).use { page ->
-                run("PdfRendererPreV.textContents") {
-                    page.textContents.joinToString(" ") { it.text }
-                }
-            }
+        return renderer.openPage(index).use { page ->
+            page.textContents.joinToString(" ") { it.text }
         }
     }
 
     override fun close() {
-        run("PdfRendererPreV.close") { renderer.close() }
-        run("ParcelFileDescriptor.close") { descriptor.close() }
+        renderer.close()
+        descriptor.close()
     }
 }

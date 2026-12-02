@@ -7,7 +7,6 @@ import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 import com.iago.pdffinder.barcode.image.reader.BarcodeReader
 import com.iago.pdffinder.barcode.image.renderer.scaler.ResolutionScaler
-import com.iago.pdffinder.barcode.image.renderer.scaler.Scaler
 import com.iago.pdffinder.barcode.result.BarcodeResult
 import com.iago.pdffinder.barcode.result.BarcodeSource
 import com.iago.pdffinder.exceptions.InvalidBarcodeFormatException
@@ -19,17 +18,14 @@ class MLKitBarcodeReader: BarcodeReader<Bitmap>("AndroidMLKitBarcodeDecoder") {
 
     @Suppress("PARAMETER_NAME_CHANGED_ON_OVERRIDE")
     override suspend fun read(bitmap: Bitmap, formats: List<CodeFormat>): List<BarcodeResult> {
-        val options = allocate { BarcodeScannerOptions.Builder().setBarcodeFormats(formats.toMLKitFormats()).build() }
-        val image = allocate { InputImage.fromBitmap(bitmap, 0) }
-        val scanner = allocate { BarcodeScanning.getClient(options) }
+        val options = BarcodeScannerOptions.Builder().setBarcodeFormats(formats.toMLKitFormats()).build()
+        val image = InputImage.fromBitmap(bitmap, 0)
+        val scanner = BarcodeScanning.getClient(options)
+        val codes = scanner.process(image).await()
 
-        return launch("$name.decode(): scanner.process()") {
-            val codes = scanner.process(image).await()
-
-            codes.mapNotNull {
-                val code = it.rawValue ?: return@mapNotNull null
-                BarcodeResult(code, it.format.toBarcodeSource())
-            }
+        return codes.mapNotNull {
+            val code = it.rawValue ?: return@mapNotNull null
+            BarcodeResult(code, it.format.toBarcodeSource())
         }
     }
 

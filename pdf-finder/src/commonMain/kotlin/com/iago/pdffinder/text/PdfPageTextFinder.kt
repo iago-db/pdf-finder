@@ -8,13 +8,6 @@ class PdfPageTextFinder(private val reader: TextReader): PdfPageFinder<String>()
     override val pageCount: Int
         get() = reader.pageCount
 
-    init {
-        addChild { reader }
-    }
-
-    override suspend fun find(): String = run("${reader.name}.read") { reader.read(page) }
-
-    override fun close() {
-        run("${reader.name}.close") { reader.close() }
-    }
+    override suspend fun find(): String = reader.read(page)
+    override fun close() = reader.close()
 }

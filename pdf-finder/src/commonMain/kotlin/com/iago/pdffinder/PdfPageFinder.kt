@@ -1,8 +1,6 @@
 package com.iago.pdffinder
 
-import com.iago.app.profiler.profiling.Profiler
-
-abstract class PdfPageFinder<T>: Profiler("PdfPageFinder"), AutoCloseable {
+abstract class PdfPageFinder<T>: AutoCloseable {
     protected abstract val pageCount: Int
     protected open var page: Int = -1
 
@@ -12,7 +10,7 @@ abstract class PdfPageFinder<T>: Profiler("PdfPageFinder"), AutoCloseable {
     suspend fun next(): T {
         check(hasNext()) { "Already on last page." }
         page++
-        return launch("$name.find") { find() }
+        return find()
     }
 
     suspend fun previous(): T {

@@ -12,33 +12,27 @@ import java.io.File
 import java.io.IOException
 
 class PdfiumTextReader(file: File, password: String, context: Context): TextReader() {
-    private val descriptor: ParcelFileDescriptor = allocate {  ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY) }
-    private val core = allocate { PdfiumCore(context) }
+    private val descriptor: ParcelFileDescriptor = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+    private val core = PdfiumCore(context)
 
-    val document: PdfDocument = run("PdfiumCore.newDocument") {
-        try {
-            core.newDocument(descriptor, password)
-        } catch (e: PdfPasswordException) {
-            throw IncorrectPasswordException(e)
-        } catch (e: IOException) {
-            throw InvalidPdfException(e)
-        }
+    val document: PdfDocument = try {
+        core.newDocument(descriptor, password)
+    } catch (e: PdfPasswordException) {
+        throw IncorrectPasswordException(e)
+    } catch (e: IOException) {
+        throw InvalidPdfException(e)
     }
 
     override val pageCount: Int
         get() = core.getPageCount(document)
 
-    init {
-        name = "PdfiumTextReader"
-    }
-
-    override fun read(index: Int): String = run("$name.read") {
+    override fun read(index: Int): String {
         try {
             core.openTextPage(document, index)
             val length = core.textPageCountChars(document, index)
-            if (length <= 0) return@run ""
+            if (length <= 0) return ""
             val count = core.textPageCountRects(document, index, 0, length)
-            if (count <= 0) return@run ""
+            if (count <= 0) return ""
 
             val rects = (0 until count).map { core.textPageGetRect(document, index, it) }
 
@@ -50,14 +44,14 @@ class PdfiumTextReader(file: File, password: String, context: Context): TextRead
             val bottom = rects.minOf { minOf(it.top, it.bottom) }
             val rect = if (topFirst) RectF(left, top, right, bottom) else RectF(left, top, right, bottom)
 
-            core.textPageGetBoundedText(document, index, rect, length + 1).orEmpty()
+            return core.textPageGetBoundedText(document, index, rect, length + 1).orEmpty()
         } finally {
             core.closeTextPage(document, index)
         }
     }
 
     override fun close() {
-        run("PdfiumCore.closeDocument") { core.closeDocument(document) }
-        run("ParcelFileDescriptor.close") { descriptor.close() }
+        core.closeDocument(document)
+        descriptor.close()
     }
 }

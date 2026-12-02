@@ -5,7 +5,7 @@ import com.iago.pdffinder.barcode.image.renderer.PageRenderer
 import com.iago.pdffinder.barcode.reader.VisionBarcodeReader
 import com.iago.pdffinder.barcode.renderer.PDFKitPageRenderer
 import com.iago.pdffinder.text.reader.TextReader
-import com.iago.pdffinder.text.reader.pdfkit.PDFKitTextReader
+import com.iago.pdffinder.text.reader.PDFKitTextReader
 import com.iago.pdffinder.toNSData
 import kotlinx.coroutines.test.runTest
 import platform.Foundation.NSData

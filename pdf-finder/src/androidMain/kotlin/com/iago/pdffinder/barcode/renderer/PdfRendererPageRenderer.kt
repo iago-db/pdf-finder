@@ -31,13 +31,9 @@ class PdfRendererPageRenderer: AndroidPageRenderer {
         }
     }
 
-    init {
-        name = "PdfRendererPageRasterizer"
-    }
-
     private fun createRenderer(block: () -> PdfRenderer): PdfRenderer {
         return try {
-            allocate { block() }
+            block()
         }  catch (e: SecurityException) {
             throw IncorrectPasswordException(e)
         } catch (e: IOException) {
@@ -52,18 +48,15 @@ class PdfRendererPageRenderer: AndroidPageRenderer {
             val size = scaler.scale(page.width.toDouble(), page.height.toDouble())
 
             bitmap(size.width.toInt(), size.height.toInt(), Bitmap.Config.ARGB_8888).apply {
-                run("eraseColor") { eraseColor(background.toColor()) }
-
-                run("PdfRenderer.Page.render") {
-                    page.render(this, null, null, PdfRenderer.Page.RENDER_MODE_FOR_PRINT)
-                }
+                eraseColor(background.toColor())
+                page.render(this, null, null, PdfRenderer.Page.RENDER_MODE_FOR_PRINT)
             }
         }
     }
 
     override fun close() = synchronized {
-        run("PdfRenderer.close") { renderer.close() }
-        run("ParcelFileDescriptor.close") { descriptor.close() }
+        renderer.close()
+        descriptor.close()
         super.close()
     }
 }
